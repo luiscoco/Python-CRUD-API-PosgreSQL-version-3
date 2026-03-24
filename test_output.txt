@@ -1,0 +1,35 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.0, pytest-9.0.2, pluggy-1.6.0 -- C:\Luxoft vacancy - Senior Python Backend developer\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Luxoft vacancy - Senior Python Backend developer
+plugins: anyio-4.13.0
+collecting ... collected 4 items
+
+tests/test_api.py::test_read_main PASSED                                 [ 25%]
+tests/test_api.py::test_create_customer PASSED                           [ 50%]
+tests/test_api.py::test_search_customers PASSED                          [ 75%]
+tests/test_api.py::test_banking_operations FAILED                        [100%]
+
+================================== FAILURES ===================================
+___________________________ test_banking_operations ___________________________
+
+    def test_banking_operations():
+        # 1. Create a customer
+        resp_cust = client.post("/customers/", json={"name": "Bank User", "email": "bank@example.com", "phone": "000"}, headers=headers)
+        customer_id = resp_cust.json()["id"]
+    
+        # 2. Create account
+        resp_acc = client.post(f"/customers/{customer_id}/accounts", json={"account_type": "checking", "currency": "EUR"}, headers=headers)
+        assert resp_acc.status_code == 200
+        account_id = resp_acc.json()["id"]
+    
+        # 3. Deposit funds
+        resp_dep = client.post(f"/accounts/{account_id}/deposit", json={"amount": 1000.50, "description": "Salary"}, headers=headers)
+        assert resp_dep.status_code == 200
+>       assert resp_dep.json()["amount"] == 1000.50
+E       AssertionError: assert '1000.50' == 1000.5
+
+tests\test_api.py:79: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_api.py::test_banking_operations - AssertionError: assert '1...
+========================= 1 failed, 3 passed in 3.22s =========================
